@@ -1,0 +1,57 @@
+@inject NotificationService Notifications
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@(ViewData["Title"] ?? "My MVC Site")</title>
+    <link rel="stylesheet" href="~/css/style.css">
+    <link rel="manifest" href="~/manifest.json">
+</head>
+<body>
+<header>
+    <h1>Welcome to my MVC framework!</h1>
+    <nav>
+        <a href="@Url.Action("Index", "Home")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">Home</a>
+        @if (Context.Session.GetString("user_id") != null)
+        {
+            <a href="@Url.Action("Profile", "User")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "User" && ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "active" : "")">Profile</a>
+            @if (Context.Session.GetString("user_role") == "admin")
+            {
+                <a href="@Url.Action("Dashboard", "Admin")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" ? "active" : "")">Admin</a>
+            }
+            <form asp-action="Logout" asp-controller="User" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nav-link-btn">Logout</button>
+            </form>
+        }
+        else
+        {
+            <a href="@Url.Action("Login", "User")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "User" && ViewContext.RouteData.Values["action"]?.ToString() == "Login" ? "active" : "")">Login</a>
+            <a href="@Url.Action("Register", "User")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "User" && ViewContext.RouteData.Values["action"]?.ToString() == "Register" ? "active" : "")">Register</a>
+        }
+    </nav>
+</header>
+<main>
+    @{
+        var messages = Notifications.Get();
+    }
+    @if (messages.Any())
+    {
+        <div class="notifications">
+            @foreach (var msg in messages)
+            {
+                <div class="alert alert-@msg.Type">
+                    @msg.Message
+                </div>
+            }
+        </div>
+    }
+    @RenderBody()
+</main>
+<footer>
+    <p>&copy; @DateTime.Now.Year - All rights reserved.</p>
+</footer>
+<script src="~/js/site.js"></script>
+</body>
+</html>

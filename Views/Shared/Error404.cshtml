@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Error 404";
+    Layout = "_Layout";
+}
+
+<div class="error-page">
+    <h1>Error 404</h1>
+    <p>The page you are looking for does not exist. You will be redirected to the home page in <span id="countdown">5</span> seconds...</p>
+    <a asp-action="Index" asp-controller="Home">Go back to Home</a>
+</div>
+
+<script>
+    let count = 5;
+    const countdown = document.getElementById("countdown");
+
+    setInterval(() => {
+        count--;
+        countdown.textContent = count;
+        if (count <= 0) {
+            window.location.href = "@Url.Action("Index", "Home")";
+        }
+    }, 1000);
+</script>
